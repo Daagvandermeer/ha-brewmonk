@@ -22,7 +22,7 @@ Onofficiële integratie die de **Brew Monk Wi-Fi Hydrometer** via je myBrewMonk-
 2. Installeer **Brew Monk** en herstart Home Assistant.
 3. Instellingen → Apparaten & diensten → **Integratie toevoegen** → *Brew Monk* → log in met je myBrewMonk-gegevens.
 
-Je kunt het update-interval aanpassen via **Configureren** (standaard 5 minuten; de hydrometer zelf meet ongeveer elke 15 minuten).
+Je kunt het update-interval aanpassen via **Configureren** (standaard 15 minuten, gelijk aan hoe vaak de hydrometer meet).
 
 ## Handmatige installatie
 
