@@ -1,0 +1,63 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Brew Monk",
+        "description": "Sign in with your myBrewMonk account.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Brew Monk",
+        "description": "Your password no longer works, please enter it again.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid username or password",
+      "cannot_connect": "Cannot connect to mybrewmonk.eu"
+    },
+    "abort": {
+      "already_configured": "Account is already configured",
+      "reauth_successful": "Re-authentication successful"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval": "Update interval (minutes)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "gravity": {
+        "name": "Specific gravity"
+      },
+      "plato": {
+        "name": "Plato"
+      },
+      "battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "last_measurement": {
+        "name": "Last measurement"
+      },
+      "fermentation": {
+        "name": "Fermentation"
+      },
+      "wifi_quality": {
+        "name": "WiFi quality"
+      },
+      "firmware": {
+        "name": "Firmware"
+      }
+    }
+  }
+}
