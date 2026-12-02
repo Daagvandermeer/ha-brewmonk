@@ -1,39 +1,41 @@
-# Brew Monk voor Home Assistant
+# Brew Monk for Home Assistant
 
-Onofficiële integratie die de **Brew Monk Wi-Fi Hydrometer** via je myBrewMonk-account (mybrewmonk.eu) in Home Assistant zet.
+🇬🇧 English · 🇳🇱 [Nederlands](README.nl.md)
 
-> Brew Monk heeft geen publieke API. Deze integratie logt in zoals een browser en leest de pagina's en de CSV-export van je vergisting. Als Brew Monk de website aanpast, kan de integratie stoppen met werken.
+Unofficial integration that brings the **Brew Monk Wi-Fi Hydrometer** into Home Assistant through your myBrewMonk account (mybrewmonk.eu).
 
-## Sensoren
+> Brew Monk has no public API. This integration signs in like a browser and reads the website's pages and the CSV export of your fermentation. If Brew Monk changes the website, the integration may stop working.
 
-| Sensor | Bron |
+## Sensors
+
+| Sensor | Source |
 |---|---|
-| Soortelijk gewicht (SG) | laatste meting van de nieuwste vergisting |
-| Plato | omgerekend uit SG |
-| Temperatuur (°C) | laatste meting |
-| Batterijspanning (V) / Batterij (%) | laatste meting; % is een schatting (3,30–4,15 V) |
-| Laatste meting | tijdstip van de laatste meting |
-| Vergisting | naam van de nieuwste vergisting, met id, startdatum en aantal metingen als attributen |
-| WiFi-kwaliteit, Firmware | pagina Equipment |
+| Specific gravity (SG) | latest measurement of the most recent fermentation |
+| Plato | converted from SG |
+| Temperature (°C) | latest measurement |
+| Battery voltage (V) / Battery (%) | latest measurement; % is an estimate (3.30–4.15 V) |
+| Last measurement | time of the latest measurement |
+| Fermentation | name of the most recent fermentation, with id, start date and number of measurements as attributes |
+| WiFi quality, Firmware | Equipment page |
 
-## Installatie via HACS
+## Installation via HACS
 
-1. HACS → menu (⋮) → **Custom repositories** → URL van deze repository, type **Integration**.
-2. Installeer **Brew Monk** en herstart Home Assistant.
-3. Instellingen → Apparaten & diensten → **Integratie toevoegen** → *Brew Monk* → log in met je myBrewMonk-gegevens.
+1. HACS → menu (⋮) → **Custom repositories** → URL of this repository, type **Integration**.
+2. Install **Brew Monk** and restart Home Assistant.
+3. Settings → Devices & services → **Add integration** → *Brew Monk* → sign in with your myBrewMonk credentials.
 
-Je kunt het update-interval aanpassen via **Configureren** (standaard 15 minuten, gelijk aan hoe vaak de hydrometer meet).
+You can change the update interval via **Configure** (default 15 minutes, matching how often the hydrometer reports).
 
-## Handmatige installatie
+## Manual installation
 
-Kopieer `custom_components/brewmonk` naar `config/custom_components/` en herstart Home Assistant.
+Copy `custom_components/brewmonk` to `config/custom_components/` and restart Home Assistant.
 
-## Beperkingen
+## Limitations
 
-- De hydrometer stuurt alleen data naar het platform tijdens een actieve vergisting. Zonder actieve vergisting blijven de sensoren op de laatste waarde staan; kijk naar *Laatste meting* om te zien hoe oud die is.
-- Werkt met één hydrometer per account. De CSV-export zegt niet van welke hydrometer de data komt.
-- De ruwe metingen bevatten uitschieters, bijvoorbeeld wanneer de hydrometer buiten de vloeistof ligt of nog niet is gekalibreerd. Er wordt niets weggefilterd.
+- The hydrometer only sends data to the platform during an active fermentation. Without one, the sensors keep their last value; check *Last measurement* to see how old it is.
+- Supports one hydrometer per account. The CSV export doesn't say which hydrometer the data comes from.
+- The raw measurements contain outliers, for example when the hydrometer is out of the liquid or not yet calibrated. Nothing is filtered out.
 
-## Licentie
+## License
 
-MIT, zie [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
