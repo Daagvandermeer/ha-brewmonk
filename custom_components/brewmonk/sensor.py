@@ -1,4 +1,4 @@
-"""Sensors for the Brew Monk hydrometer."""
+"""Sensors for the Brew Monk hydrometer and kettles."""
 
 from __future__ import annotations
 
@@ -16,18 +16,19 @@ from homeassistant.const import (
     PERCENTAGE,
     EntityCategory,
     UnitOfElectricPotential,
+    UnitOfPower,
     UnitOfTemperature,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import BrewMonkConfigEntry
 from .api import BrewMonkData
-from .const import BASE_URL, DOMAIN, MANUFACTURER
+from .const import BASE_URL
 from .coordinator import BrewMonkCoordinator
-from .parser import battery_percent, sg_to_plato
+from .entity import KettleEntity, device_info
+from .parser import Equipment, battery_percent, sg_to_plato
 
 
 def _latest(key: str) -> Callable[[BrewMonkData], Any]:
@@ -125,7 +126,64 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
-    async_add_entities(BrewMonkSensor(coordinator, entry, desc) for desc in SENSORS)
+    entities: list[SensorEntity] = []
+    if coordinator.data.hydrometers:
+        entities.extend(BrewMonkSensor(coordinator, entry, desc) for desc in SENSORS)
+    for kettle in coordinator.data.kettles:
+        entities.extend(KettleSensor(coordinator, kettle, desc) for desc in KETTLE_SENSORS)
+    async_add_entities(entities)
+
+
+@dataclass(frozen=True, kw_only=True)
+class KettleSensorDescription(SensorEntityDescription):
+    value_fn: Callable[[Equipment], Any]
+
+
+KETTLE_SENSORS: tuple[KettleSensorDescription, ...] = (
+    KettleSensorDescription(
+        key="wifi_quality",
+        translation_key="wifi_quality",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda k: k.wifi_quality,
+    ),
+    KettleSensorDescription(
+        key="firmware",
+        translation_key="firmware",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda k: k.firmware,
+    ),
+    KettleSensorDescription(
+        key="rated_power",
+        translation_key="rated_power",
+        device_class=SensorDeviceClass.POWER,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda k: k.power,
+    ),
+    KettleSensorDescription(
+        key="network",
+        translation_key="network",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda k: k.network,
+    ),
+)
+
+
+class KettleSensor(KettleEntity, SensorEntity):
+    entity_description: KettleSensorDescription
+
+    def __init__(
+        self,
+        coordinator: BrewMonkCoordinator,
+        kettle: Equipment,
+        description: KettleSensorDescription,
+    ) -> None:
+        super().__init__(coordinator, kettle, description.key)
+        self.entity_description = description
+
+    @property
+    def native_value(self) -> Any:
+        return self.entity_description.value_fn(self.kettle) if self.kettle else None
 
 
 class BrewMonkSensor(CoordinatorEntity[BrewMonkCoordinator], SensorEntity):
@@ -144,20 +202,8 @@ class BrewMonkSensor(CoordinatorEntity[BrewMonkCoordinator], SensorEntity):
         serial = (hyd.serial if hyd and hyd.serial else entry.entry_id).lower()
         self._attr_unique_id = f"{serial}_{description.key}"
 
-        connections = set()
-        if hyd and hyd.serial and len(hyd.serial) == 12:
-            mac = ":".join(hyd.serial[i : i + 2] for i in range(0, 12, 2))
-            connections.add((CONNECTION_NETWORK_MAC, mac))
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, serial)},
-            connections=connections,
-            manufacturer=MANUFACTURER,
-            model="Brew Monk Hydrometer",
-            name=(hyd.name or hyd.title) if hyd else "Brew Monk Hydrometer",
-            serial_number=hyd.serial if hyd else None,
-            sw_version=hyd.firmware if hyd else None,
-            configuration_url=f"{BASE_URL}/equipment",
-        )
+        if hyd:
+            self._attr_device_info = device_info(hyd, "Brew Monk Hydrometer")
 
     @property
     def native_value(self) -> Any:

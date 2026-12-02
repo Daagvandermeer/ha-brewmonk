@@ -55,47 +55,75 @@ def parse_fermentations(page: str) -> list[Fermentation]:
 
 
 @dataclass
-class Hydrometer:
+class Equipment:
+    """One card on the /equipment page (a kettle or a hydrometer)."""
+
     title: str
+    type: str | None = None
     serial: str | None = None
     firmware: str | None = None
     wifi_quality: str | None = None
     name: str | None = None
+    power: float | None = None  # rated heating power in W (kettles)
+    network: str | None = None  # "Connected to:" network name (kettles)
+    online: bool | None = None  # from "Connected to: <network> - ONLINE/OFFLINE"
     extra: dict[str, str] = field(default_factory=dict)
 
+    @property
+    def is_hydrometer(self) -> bool:
+        return "hydrometer" in f"{self.type or ''} {self.title}".lower()
 
-def parse_hydrometers(page: str) -> list[Hydrometer]:
-    """Parse the hydrometer cards from the /equipment page."""
-    start = page.find("Hydrometers</h2>")
-    if start < 0:
-        return []
-    section = page[start:]
-    # Stop at the next equipment category (e.g. Brewbrain Floats) if present
-    stop = section.find("Brewbrain")
-    if stop > 0:
-        section = section[:stop]
 
-    result: list[Hydrometer] = []
-    for block in section.split('<section class="Info">')[1:]:
+# Backwards-compatible alias
+Hydrometer = Equipment
+
+
+def parse_equipment(page: str) -> list[Equipment]:
+    """Parse every equipment card (kettles and hydrometers) from /equipment."""
+    result: list[Equipment] = []
+    for block in page.split('<section class="Info">')[1:]:
+        block = block.split("</section>", 1)[0]
         h2 = re.search(r"<h2>(.*?)</h2>", block, re.DOTALL)
-        hyd = Hydrometer(title=_clean(h2.group(1)) if h2 else "Brew Monk Hydrometer")
+        eq = Equipment(title=_clean(h2.group(1)) if h2 else "Brew Monk")
         for dt, dd in re.findall(r"<dt>(.*?)</dt>\s*<dd[^>]*>(.*?)</dd>", block, re.DOTALL):
             key = _clean(dt).rstrip(":").lower()
             # The name <dd> also contains a hidden edit form; take the span only
-            span = re.search(r"<span[^>]*>(.*?)</span>", dd, re.DOTALL)
-            value = _clean(span.group(1) if span else dd)
-            if key == "serialnumber":
-                hyd.serial = value
+            if "<form" in dd:
+                span = re.search(r"<span[^>]*>(.*?)</span>", dd, re.DOTALL)
+                dd = span.group(1) if span else re.sub(r"<form.*?</form>", "", dd, flags=re.DOTALL)
+            value = _clean(dd)
+            if key == "type":
+                eq.type = value
+            elif key == "serialnumber":
+                eq.serial = value
             elif key == "firmware version":
-                hyd.firmware = value
+                eq.firmware = value
             elif key == "wifi quality":
-                hyd.wifi_quality = value.lower()
+                eq.wifi_quality = value.lower()
             elif key == "name":
-                hyd.name = None if value in ("", "?") else value
+                eq.name = None if value in ("", "?") else value
+            elif key == "power":
+                m = re.search(r"([\d.,]+)", value)
+                eq.power = float(m.group(1).replace(",", ".")) if m else None
+            elif key == "connected to":
+                net, sep, status = value.rpartition(" - ")
+                if sep and status.upper() in ("ONLINE", "OFFLINE"):
+                    eq.network = net.strip() or None
+                    eq.online = status.upper() == "ONLINE"
+                else:
+                    eq.network = value or None
             else:
-                hyd.extra[key] = value
-        result.append(hyd)
+                eq.extra[key] = value
+        result.append(eq)
     return result
+
+
+def parse_hydrometers(page: str) -> list[Equipment]:
+    return [e for e in parse_equipment(page) if e.is_hydrometer]
+
+
+def parse_kettles(page: str) -> list[Equipment]:
+    return [e for e in parse_equipment(page) if not e.is_hydrometer]
 
 
 @dataclass

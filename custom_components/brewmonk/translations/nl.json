@@ -57,6 +57,12 @@
       },
       "firmware": {
         "name": "Firmware"
+      },
+      "rated_power": {
+        "name": "Vermogen"
+      },
+      "network": {
+        "name": "Netwerk"
       }
     }
   }

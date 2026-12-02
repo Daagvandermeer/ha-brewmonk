@@ -9,13 +9,13 @@ import aiohttp
 
 from .const import BASE_URL
 from .parser import (
+    Equipment,
     Fermentation,
-    Hydrometer,
     Measurement,
     parse_csrf,
     parse_data_csv,
+    parse_equipment,
     parse_fermentations,
-    parse_hydrometers,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -32,7 +32,8 @@ class BrewMonkAuthError(BrewMonkError):
 
 @dataclass
 class BrewMonkData:
-    hydrometers: list[Hydrometer]
+    hydrometers: list[Equipment]
+    kettles: list[Equipment]
     fermentation: Fermentation | None
     latest: Measurement | None
     first: Measurement | None
@@ -99,7 +100,9 @@ class BrewMonkClient:
         raise BrewMonkError(f"Could not fetch {path}")
 
     async def fetch(self) -> BrewMonkData:
-        hydrometers = parse_hydrometers(await self._get("/equipment"))
+        equipment = parse_equipment(await self._get("/equipment"))
+        hydrometers = [e for e in equipment if e.is_hydrometer]
+        kettles = [e for e in equipment if not e.is_hydrometer]
         fermentations = parse_fermentations(await self._get("/sessions"))
         fermentation = fermentations[0] if fermentations else None
         rows: list[Measurement] = []
@@ -107,6 +110,7 @@ class BrewMonkClient:
             rows = parse_data_csv(await self._get(f"/fermentation/{fermentation.id}/data"))
         return BrewMonkData(
             hydrometers=hydrometers,
+            kettles=kettles,
             fermentation=fermentation,
             latest=rows[-1] if rows else None,
             first=rows[0] if rows else None,

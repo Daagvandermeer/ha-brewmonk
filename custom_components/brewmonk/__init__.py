@@ -10,7 +10,7 @@ from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from .api import BrewMonkClient
 from .coordinator import BrewMonkCoordinator
 
-PLATFORMS = [Platform.SENSOR]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
 
 type BrewMonkConfigEntry = ConfigEntry[BrewMonkCoordinator]
 

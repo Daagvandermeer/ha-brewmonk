@@ -2,11 +2,13 @@
 
 🇬🇧 [English](README.md) · 🇳🇱 Nederlands
 
-Onofficiële integratie die de **Brew Monk Wi-Fi Hydrometer** via je myBrewMonk-account (mybrewmonk.eu) in Home Assistant zet.
+Onofficiële integratie die de **Brew Monk Wi-Fi Hydrometer** en **Brew Monk Wi-Fi-ketels** via je myBrewMonk-account (mybrewmonk.eu) in Home Assistant zet.
 
 > Brew Monk heeft geen publieke API. Deze integratie logt in zoals een browser en leest de pagina's en de CSV-export van je vergisting. Als Brew Monk de website aanpast, kan de integratie stoppen met werken.
 
 ## Sensoren
+
+### Hydrometer
 
 | Sensor | Bron |
 |---|---|
@@ -17,6 +19,13 @@ Onofficiële integratie die de **Brew Monk Wi-Fi Hydrometer** via je myBrewMonk-
 | Laatste meting | tijdstip van de laatste meting |
 | Vergisting | naam van de nieuwste vergisting, met id, startdatum en aantal metingen als attributen |
 | WiFi-kwaliteit, Firmware | pagina Equipment |
+
+### Brouwketel (bijv. B-40)
+
+| Entiteit | Bron |
+|---|---|
+| Verbinding (online/offline) | pagina Equipment, met het wifi-netwerk als attribuut |
+| Vermogen (W), Netwerk, WiFi-kwaliteit, Firmware | pagina Equipment |
 
 ## Installatie via HACS
 
@@ -33,6 +42,7 @@ Kopieer `custom_components/brewmonk` naar `config/custom_components/` en herstar
 ## Beperkingen
 
 - De hydrometer stuurt alleen data naar het platform tijdens een actieve vergisting. Zonder actieve vergisting blijven de sensoren op de laatste waarde staan; kijk naar *Laatste meting* om te zien hoe oud die is.
+- Van de ketel komen alleen status en apparaatgegevens binnen; live brouwdata (maischtemperatuur, stappen) wordt nog niet uitgelezen.
 - Werkt met één hydrometer per account. De CSV-export zegt niet van welke hydrometer de data komt.
 - De ruwe metingen bevatten uitschieters, bijvoorbeeld wanneer de hydrometer buiten de vloeistof ligt of nog niet is gekalibreerd. Er wordt niets weggefilterd.
 
