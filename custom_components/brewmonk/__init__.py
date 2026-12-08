@@ -2,17 +2,26 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 
 from .api import BrewMonkClient
-from .coordinator import BrewMonkCoordinator
+from .coordinator import BrewCoordinator, BrewMonkCoordinator
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
 
-type BrewMonkConfigEntry = ConfigEntry[BrewMonkCoordinator]
+
+@dataclass
+class BrewMonkRuntime:
+    data: BrewMonkCoordinator  # equipment, hydrometer, fermentation (slow)
+    brew: BrewCoordinator  # live kettle state during a brew (fast)
+
+
+type BrewMonkConfigEntry = ConfigEntry[BrewMonkRuntime]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: BrewMonkConfigEntry) -> bool:
@@ -21,7 +30,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: BrewMonkConfigEntry) -> 
     client = BrewMonkClient(session, entry.data[CONF_USERNAME], entry.data[CONF_PASSWORD])
     coordinator = BrewMonkCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()
-    entry.runtime_data = coordinator
+    brew = BrewCoordinator(hass, client)
+    await brew.async_config_entry_first_refresh()
+    entry.runtime_data = BrewMonkRuntime(data=coordinator, brew=brew)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_reload))

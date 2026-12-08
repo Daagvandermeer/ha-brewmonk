@@ -63,6 +63,46 @@
       },
       "network": {
         "name": "Netwerk"
+      },
+      "brew_status": {
+        "name": "Brouwstatus",
+        "state": {
+          "idle": "Niet aan het brouwen",
+          "brewing": "Brouwen",
+          "paused": "Gepauzeerd"
+        }
+      },
+      "brew_recipe": {
+        "name": "Brouwrecept"
+      },
+      "current_temp": {
+        "name": "Keteltemperatuur"
+      },
+      "target_temp": {
+        "name": "Doeltemperatuur"
+      },
+      "heating_power": {
+        "name": "Verwarmingsvermogen"
+      },
+      "brew_step": {
+        "name": "Huidige stap"
+      },
+      "brew_step_number": {
+        "name": "Stapnummer"
+      },
+      "brew_next_step": {
+        "name": "Volgende stap"
+      },
+      "brew_time_left": {
+        "name": "Resterende staptijd"
+      }
+    },
+    "binary_sensor": {
+      "brewing": {
+        "name": "Brouwen"
+      },
+      "heating": {
+        "name": "Verwarmingselement"
       }
     }
   }

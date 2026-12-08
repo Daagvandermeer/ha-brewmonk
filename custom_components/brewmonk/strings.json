@@ -63,6 +63,46 @@
       },
       "network": {
         "name": "Network"
+      },
+      "brew_status": {
+        "name": "Brew status",
+        "state": {
+          "idle": "Idle",
+          "brewing": "Brewing",
+          "paused": "Paused"
+        }
+      },
+      "brew_recipe": {
+        "name": "Brew recipe"
+      },
+      "current_temp": {
+        "name": "Kettle temperature"
+      },
+      "target_temp": {
+        "name": "Target temperature"
+      },
+      "heating_power": {
+        "name": "Heating power"
+      },
+      "brew_step": {
+        "name": "Current step"
+      },
+      "brew_step_number": {
+        "name": "Step number"
+      },
+      "brew_next_step": {
+        "name": "Next step"
+      },
+      "brew_time_left": {
+        "name": "Step time left"
+      }
+    },
+    "binary_sensor": {
+      "brewing": {
+        "name": "Brewing"
+      },
+      "heating": {
+        "name": "Heating element"
       }
     }
   }

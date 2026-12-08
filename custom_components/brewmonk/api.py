@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from dataclasses import dataclass
 
@@ -9,11 +10,13 @@ import aiohttp
 
 from .const import BASE_URL
 from .parser import (
+    Brew,
     Equipment,
     Fermentation,
     Measurement,
     parse_csrf,
     parse_data_csv,
+    parse_brew,
     parse_equipment,
     parse_fermentations,
 )
@@ -48,8 +51,13 @@ class BrewMonkClient:
         self._username = username
         self._password = password
         self._logged_in = False
+        self._login_lock = asyncio.Lock()
 
     async def login(self) -> None:
+        async with self._login_lock:
+            await self._login()
+
+    async def _login(self) -> None:
         url = f"{BASE_URL}/login"
         try:
             async with self._session.get(url, timeout=TIMEOUT) as resp:
@@ -116,3 +124,7 @@ class BrewMonkClient:
             first=rows[0] if rows else None,
             count=len(rows),
         )
+
+    async def fetch_brew(self) -> Brew | None:
+        """Live state of the active brew session, or None when not brewing."""
+        return parse_brew(await self._get("/brew"))

@@ -27,6 +27,21 @@ Unofficial integration that brings the **Brew Monk Wi-Fi Hydrometer** and **Brew
 | Connectivity (online/offline) | Equipment page, with the Wi-Fi network as attribute |
 | Rated power (W), Network, WiFi quality, Firmware | Equipment page |
 
+### Live brewing (on the kettle device)
+
+Read from the *Brewing* page every 30 seconds while a brew is running (every 5 minutes otherwise).
+
+| Entity | Example |
+|---|---|
+| Brewing (on/off), Heating element (on/off) | on / off |
+| Brew status | idle, brewing, paused |
+| Brew recipe | MidwinterDaags |
+| Kettle temperature, Target temperature | 68.0 °C / 68 °C |
+| Heating power | 1800 W |
+| Current step, Next step | MASH - Alfa & Beta amylase |
+| Step number (total as attribute) | 3 (of 11) |
+| Step time left | 88 min |
+
 ## Installation via HACS
 
 1. HACS → menu (⋮) → **Custom repositories** → URL of this repository, type **Integration**.
@@ -42,7 +57,7 @@ Copy `custom_components/brewmonk` to `config/custom_components/` and restart Hom
 ## Limitations
 
 - The hydrometer only sends data to the platform during an active fermentation. Without one, the sensors keep their last value; check *Last measurement* to see how old it is.
-- Kettles show status and device information only; live brewing data (mash temperature, steps) isn't read yet.
+- Live brewing values are only available while a brew session runs; outside a session they are *unknown*. The Brewing page doesn't say which kettle is brewing, so these entities are attached to the first kettle on the account.
 - Supports one hydrometer per account. The CSV export doesn't say which hydrometer the data comes from.
 - The raw measurements contain outliers, for example when the hydrometer is out of the liquid or not yet calibrated. Nothing is filtered out.
 

@@ -175,3 +175,101 @@ def battery_percent(voltage: float) -> int:
     """Rough single-cell Li-ion estimate (3.3 V empty, 4.15 V full)."""
     pct = (voltage - 3.3) / (4.15 - 3.3) * 100
     return int(max(0, min(100, round(pct))))
+
+
+@dataclass
+class Brew:
+    """Live state of an active brew session, scraped from /brew."""
+
+    id: int | None
+    name: str | None
+    step_number: int | None = None
+    step_total: int | None = None
+    step: str | None = None
+    next_step: str | None = None
+    time_left: int | None = None  # seconds left in the current step
+    current_temp: float | None = None
+    target_temp: float | None = None
+    heating_power: float | None = None  # W
+    heating: bool | None = None  # heater element on
+    paused: bool | None = None
+
+
+def _hms_to_seconds(text: str) -> int | None:
+    m = re.search(r"(\d+):(\d{2})(?::(\d{2}))?", text)
+    if not m:
+        return None
+    h, mnt, s = int(m.group(1)), int(m.group(2)), int(m.group(3) or 0)
+    return h * 3600 + mnt * 60 + s
+
+
+def _number(text: str | None) -> float | None:
+    if not text:
+        return None
+    m = re.search(r"-?\d+(?:[.,]\d+)?", text)
+    return float(m.group(0).replace(",", ".")) if m else None
+
+
+def _step_label(block: str | None) -> str | None:
+    if not block:
+        return None
+    name = re.search(r'<span class="Name">(.*?)</span>', block, re.DOTALL)
+    desc = re.search(r'<span class="Description">(.*?)</span>', block, re.DOTALL)
+    parts = [_clean(x.group(1)) for x in (name, desc) if x and _clean(x.group(1))]
+    return " - ".join(parts) or None
+
+
+def _field_value(page: str, css_class: str) -> str | None:
+    """Text of <div class="Value"> inside the KettleDisplay block with this class."""
+    m = re.search(
+        rf'<div class="{css_class}">\s*<h2>.*?</h2>\s*<div class="Field">\s*'
+        r'<div class="Value">(.*?)</div>',
+        page,
+        re.DOTALL,
+    )
+    return _clean(m.group(1)) if m else None
+
+
+def parse_brew(page: str) -> Brew | None:
+    """Parse /brew. Returns None when no brew session is active."""
+    if 'class="KettleDisplay"' not in page:
+        return None
+    bid = re.search(r"/brew/(\d+)/", page)
+    heading = re.search(
+        r'<div class="HeadingWithButtons[^"]*">\s*<h1>(.*?)</h1>', page, re.DOTALL
+    )
+    brew = Brew(
+        id=int(bid.group(1)) if bid else None,
+        name=_clean(heading.group(1)) if heading else None,
+    )
+
+    progress = page[page.find('id="brew_progress"') :] if 'id="brew_progress"' in page else page
+    steps = re.search(r"Step\s+(\d+)\s+of\s+(\d+)", progress)
+    if steps:
+        brew.step_number, brew.step_total = int(steps.group(1)), int(steps.group(2))
+    nxt = re.search(r'<div class="Next">(.*?)</div>', progress, re.DOTALL)
+    brew.next_step = _step_label(nxt.group(1) if nxt else None)
+    cur = re.search(r'<div class="Current">(.*?)</div>', progress, re.DOTALL)
+    if cur and '<span class="Name">' in cur.group(1):
+        brew.step = _step_label(cur.group(1))
+        left = re.search(r"Time left:\s*([\d:]+)", cur.group(1))
+        if left:
+            brew.time_left = _hms_to_seconds(left.group(1))
+
+    brew.current_temp = _number(_field_value(page, "Current"))
+    brew.target_temp = _number(_field_value(page, "Target"))
+    brew.heating_power = _number(_field_value(page, "Heater"))
+    timer = _field_value(page, "Timer")
+    if timer and brew.time_left is None:
+        brew.time_left = _hms_to_seconds(timer)
+
+    heater_img = re.search(r'<img class="Heater" src="([^"]+)"', page)
+    if heater_img:
+        brew.heating = "off" not in heater_img.group(1).rsplit("/", 1)[-1]
+    playpause = re.search(
+        r'class="[^"]*PlayPause[^"]*">\s*<img src="([^"]+)"', page, re.DOTALL
+    )
+    if playpause:
+        # pause_button = running (button pauses it), play = paused (button resumes)
+        brew.paused = "play" in playpause.group(1).rsplit("/", 1)[-1]
+    return brew

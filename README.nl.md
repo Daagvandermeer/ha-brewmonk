@@ -27,6 +27,21 @@ Onofficiële integratie die de **Brew Monk Wi-Fi Hydrometer** en **Brew Monk Wi-
 | Verbinding (online/offline) | pagina Equipment, met het wifi-netwerk als attribuut |
 | Vermogen (W), Netwerk, WiFi-kwaliteit, Firmware | pagina Equipment |
 
+### Live brouwen (op het ketelapparaat)
+
+Uitgelezen van de pagina *Brewing*: elke 30 seconden tijdens het brouwen, anders elke 5 minuten.
+
+| Entiteit | Voorbeeld |
+|---|---|
+| Brouwen (aan/uit), Verwarmingselement (aan/uit) | aan / uit |
+| Brouwstatus | niet aan het brouwen, brouwen, gepauzeerd |
+| Brouwrecept | MidwinterDaags |
+| Keteltemperatuur, Doeltemperatuur | 68,0 °C / 68 °C |
+| Verwarmingsvermogen | 1800 W |
+| Huidige stap, Volgende stap | MASH - Alfa & Beta amylase |
+| Stapnummer (totaal als attribuut) | 3 (van 11) |
+| Resterende staptijd | 88 min |
+
 ## Installatie via HACS
 
 1. HACS → menu (⋮) → **Custom repositories** → URL van deze repository, type **Integration**.
@@ -42,7 +57,7 @@ Kopieer `custom_components/brewmonk` naar `config/custom_components/` en herstar
 ## Beperkingen
 
 - De hydrometer stuurt alleen data naar het platform tijdens een actieve vergisting. Zonder actieve vergisting blijven de sensoren op de laatste waarde staan; kijk naar *Laatste meting* om te zien hoe oud die is.
-- Van de ketel komen alleen status en apparaatgegevens binnen; live brouwdata (maischtemperatuur, stappen) wordt nog niet uitgelezen.
+- Live brouwwaardes zijn er alleen tijdens een brouwsessie; daarbuiten staan ze op *onbekend*. De Brewing-pagina zegt niet welke ketel brouwt, dus deze entiteiten horen bij de eerste ketel van het account.
 - Werkt met één hydrometer per account. De CSV-export zegt niet van welke hydrometer de data komt.
 - De ruwe metingen bevatten uitschieters, bijvoorbeeld wanneer de hydrometer buiten de vloeistof ligt of nog niet is gekalibreerd. Er wordt niets weggefilterd.
 

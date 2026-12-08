@@ -6,8 +6,8 @@ from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, Device
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import BASE_URL, DOMAIN, MANUFACTURER
-from .coordinator import BrewMonkCoordinator
-from .parser import Equipment
+from .coordinator import BrewCoordinator, BrewMonkCoordinator
+from .parser import Brew, Equipment
 
 
 def device_info(eq: Equipment, default_model: str) -> DeviceInfo:
@@ -49,3 +49,23 @@ class KettleEntity(CoordinatorEntity[BrewMonkCoordinator]):
     @property
     def available(self) -> bool:
         return super().available and self.kettle is not None
+
+
+class BrewEntity(CoordinatorEntity[BrewCoordinator]):
+    """Live brew value, shown on the kettle's device.
+
+    The /brew page doesn't say which kettle is brewing, so these entities are
+    attached to the first kettle on the account.
+    """
+
+    _attr_has_entity_name = True
+
+    def __init__(self, coordinator: BrewCoordinator, kettle: Equipment, key: str) -> None:
+        super().__init__(coordinator)
+        serial = (kettle.serial or kettle.title).lower()
+        self._attr_unique_id = f"kettle_{serial}_brew_{key}"
+        self._attr_device_info = device_info(kettle, "Brew Monk kettle")
+
+    @property
+    def brew(self) -> Brew | None:
+        return self.coordinator.data
